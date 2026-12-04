@@ -1,0 +1,17 @@
+{
+  "name": "media-caster",
+  "version": "1.2.2",
+  "private": false,
+  "description": "Unified Tablet TV Remote & Streaming Account Caster (Netflix, YouTube, Disney+, HBO Max, Prime Video, Discs & Games)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/verify.test.js"
+  },
+  "dependencies": {},
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tekjanson/pocket-cloud-media-caster.git"
+  }
+}

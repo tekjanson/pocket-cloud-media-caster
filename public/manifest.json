@@ -1,0 +1,19 @@
+{
+  "name": "Media Caster · Pocket Cloud",
+  "short_name": "Media Caster",
+  "description": "First-party tablet TV browser & caster for Netflix, YouTube, Disney+, HBO Max, Prime Video, Discs & Games",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#050811",
+  "theme_color": "#050811",
+  "share_target": {
+    "action": "./",
+    "method": "GET",
+    "params": {
+      "title": "share_title",
+      "text": "share_text",
+      "url": "share_url"
+    }
+  }
+}

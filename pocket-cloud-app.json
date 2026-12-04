@@ -1,0 +1,37 @@
+{
+  "name": "media-caster",
+  "displayName": "Media Caster",
+  "version": "1.2.2",
+  "description": "Unified Tablet TV Remote & Streaming Account Caster — Netflix, YouTube, Disney+, HBO Max, Prime Video, Discs & Games",
+  "port": 3900,
+  "basePath": "/media-caster",
+  "routePrefix": "/media-caster",
+  "hostname": "media-caster.local",
+  "healthPath": "/media-caster/api/health",
+  "entry": "server.js",
+  "sharedLibs": [
+    "event-bus",
+    "app-kit",
+    "ui-kit",
+    "vault"
+  ],
+  "defaultRole": "web",
+  "icon": "MC",
+  "color": "#e11d48",
+  "defaultEnv": {
+    "PORT": "3900",
+    "BASE_PATH": "/media-caster",
+    "NODE_ENV": "production",
+    "CLUSTER_AGENT_URL": "http://127.0.0.1:8080",
+    "DISC_CASTER_URL": "http://127.0.0.1:8095/disc-caster",
+    "GAME_CASTER_URL": "http://127.0.0.1:3400/game-caster",
+    "SUNSHINE_HOST_IP": "127.0.0.1",
+    "CHROME_CONTAINER": "steam-headless",
+    "CHROME_PROFILE_DIR": "/home/steamheadless/.config/media-caster-chrome",
+    "CDP_HOST": "127.0.0.1",
+    "CDP_PORT": "9222",
+    "MQTT_HOST": "127.0.0.1",
+    "MQTT_FALLBACK_HOST": "",
+    "MQTT_PORT": "1883"
+  }
+}

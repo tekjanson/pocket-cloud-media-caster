@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Media Caster" />
+  <meta name="theme-color" content="#050811" />
+  <title>Media Caster · Pocket Cloud</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./shared-ui/tokens.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand-row">
+      <a class="back-link" href="/">← Pocket Cloud</a>
+      <div class="brand">
+        <div class="badge" aria-hidden="true">MC</div>
+        <div>
+          <h1 class="pc-brand-h1">Media Caster</h1>
+          <div class="substatus" id="subStatus">Connecting…</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-room-row">
+      <div class="room-pills" id="roomPills" role="group" aria-label="Target TV"></div>
+      <div class="room-actions">
+        <button class="btn btn-sm" id="btnMoveRoom" type="button">⇄ Move TV</button>
+        <button class="btn btn-sm btn-danger" id="btnStopTv" type="button">■ Stop TV</button>
+        <button class="btn btn-sm" id="btnTabletApps" type="button">📲 Cast From Apps</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Platform Bar -->
+    <nav class="platform-bar" id="platformBar" aria-label="Streaming, Discs, and Games">
+      <button class="platform-pill active" id="platYoutube" type="button" data-platform="youtube">
+        <span class="plat-badge svc-youtube">YT</span><span>YouTube</span>
+      </button>
+      <button class="platform-pill" id="platNetflix" type="button" data-platform="netflix">
+        <span class="plat-badge svc-netflix">NF</span><span>Netflix</span>
+      </button>
+      <button class="platform-pill" id="platDisney" type="button" data-platform="disney">
+        <span class="plat-badge svc-disney">D+</span><span>Disney+</span>
+      </button>
+      <button class="platform-pill" id="platMax" type="button" data-platform="max">
+        <span class="plat-badge svc-max">MAX</span><span>HBO Max</span>
+      </button>
+      <button class="platform-pill" id="platPrime" type="button" data-platform="prime">
+        <span class="plat-badge svc-prime">PV</span><span>Prime Video</span>
+      </button>
+      <button class="platform-pill" id="platDiscs" type="button" data-platform="discs">
+        <span class="plat-badge svc-disc">💿</span><span>Discs</span>
+      </button>
+      <button class="platform-pill" id="platGames" type="button" data-platform="games">
+        <span class="plat-badge svc-game">🎮</span><span>Games</span>
+      </button>
+    </nav>
+
+    <!-- Main Streaming Browser Stage -->
+    <section class="card stage-card" id="streamingStage" aria-label="Streaming Catalog and Live View">
+      <div class="stage-toolbar">
+        <form class="search-form" id="searchForm">
+          <input
+            type="search"
+            id="searchQueryInput"
+            class="text-input"
+            placeholder="Search YouTube, Netflix, Disney+, Max, Prime… or paste any URL"
+            aria-label="Search current streaming platform or enter URL"
+          />
+          <button class="btn btn-primary" type="submit">Go / Search</button>
+        </form>
+
+        <div class="view-actions">
+          <div class="view-toggle" role="group" aria-label="Browse view mode">
+            <button class="btn btn-sm active" id="btnModeCards" type="button">🖼️ Browse Cards</button>
+            <button class="btn btn-sm" id="btnModeLive" type="button">📺 Live Screen</button>
+          </div>
+          <button class="btn btn-sm btn-primary" id="btnCastCurrent" type="button">▶ Cast Screen to TV</button>
+          <button class="btn btn-sm" id="btnBookmarkCurrent" type="button">★ Bookmark</button>
+          <button class="btn btn-sm btn-accent" id="btnYoutubeTvMode" type="button" hidden>📺 Link YouTube App (TV Mode)</button>
+        </div>
+      </div>
+
+      <!-- Quick Category Chips & Section Filter -->
+      <div class="chips-bar" id="chipsBar" hidden></div>
+
+      <!-- Auth / Sign-in Banner -->
+      <div class="auth-banner" id="authBanner" hidden>
+        <div class="auth-banner-text">
+          <strong>Sign in or choose your profile below</strong> — your account stays signed in for every room.
+        </div>
+        <div class="auth-banner-actions">
+          <button class="btn btn-sm btn-primary" id="btnVaultAutoLogin" type="button">🔑 Auto-Login From Waymark Vault</button>
+          <a class="btn btn-sm" id="linkOpenVault" href="/waymark/" target="_blank" rel="noopener">🔐 Open Waymark Vault</a>
+          <button class="btn btn-sm" id="btnSignedInRefresh" type="button">✓ I'm Signed In — Show Videos</button>
+        </div>
+      </div>
+
+      <!-- Visual Browse Cards View -->
+      <div id="cardsView">
+        <div class="catalog-status" id="catalogStatus">Tap any platform above to browse videos and shows on your tablet.</div>
+        <div class="catalog-grid" id="catalogGrid"></div>
+        <div class="catalog-footer" id="catalogFooter" hidden>
+          <button class="btn" id="btnLoadMore" type="button">Load More Videos</button>
+        </div>
+
+        <!-- Saved Bookmarks Strip -->
+        <div class="bookmarks-strip" id="bookmarksSection">
+          <div class="section-subhead">Saved Bookmarks</div>
+          <div class="bookmarks-grid" id="bookmarksGrid"></div>
+        </div>
+      </div>
+
+      <!-- 30fps Live Interactive Screen View -->
+      <div class="live-view" id="liveView" hidden>
+        <div class="live-stage" id="liveStage">
+          <img id="liveStreamImg" class="live-img" alt="Live interactive browser view" />
+          <div class="live-empty" id="liveEmpty">Select a platform to start the live browser view.</div>
+          <div class="tap-ripple" id="tapRipple" hidden></div>
+        </div>
+        <div class="live-hint">Tap to click · Drag/swipe vertically to scroll · Use D-Pad &amp; keyboard below for logins.</div>
+
+        <div class="touchpad-bar">
+          <div class="dpad-compact">
+            <button class="btn btn-sm" id="btnKeyUp" type="button">▲</button>
+            <button class="btn btn-sm" id="btnKeyDown" type="button">▼</button>
+            <button class="btn btn-sm" id="btnKeyLeft" type="button">◀</button>
+            <button class="btn btn-sm" id="btnKeyRight" type="button">▶</button>
+            <button class="btn btn-sm btn-primary" id="btnKeyEnter" type="button">OK</button>
+            <button class="btn btn-sm" id="btnKeyTab" type="button">Tab</button>
+            <button class="btn btn-sm" id="btnKeyEsc" type="button">ESC</button>
+            <button class="btn btn-sm" id="btnKeyBackspace" type="button">⌫</button>
+            <button class="btn btn-sm" id="btnScrollUp" type="button">⇞</button>
+            <button class="btn btn-sm" id="btnScrollDown" type="button">⇟</button>
+            <button class="btn btn-sm" id="btnReloadPage" type="button">↻</button>
+          </div>
+          <form class="keyboard-inline" id="typeForm">
+            <input
+              type="text"
+              id="typeInput"
+              class="text-input"
+              placeholder="Type email, password, or search into TV…"
+              autocomplete="off"
+              aria-label="Text to type into live browser"
+            />
+            <button class="btn btn-sm" id="btnTypeOnly" type="button">Send</button>
+            <button class="btn btn-sm btn-primary" id="btnTypeSubmit" type="submit">Send + Enter</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Discs Stage -->
+    <section class="card stage-card" id="discsStage" aria-label="Discs and Ripped Movies" hidden>
+      <div id="discsStatusBanner" class="status-banner" hidden></div>
+      <div id="insertedDiscCard" class="disc-hero"></div>
+      <div class="section-subhead">Resumable &amp; Ripped Library</div>
+      <div class="media-list" id="discLibraryList"></div>
+    </section>
+
+    <!-- Games Stage -->
+    <section class="card stage-card" id="gamesStage" aria-label="Games Library" hidden>
+      <div id="gamesStatusBanner" class="status-banner" hidden></div>
+      <div class="games-filter-row">
+        <input
+          type="search"
+          id="gameSearchInput"
+          class="text-input"
+          placeholder="Search games…"
+          aria-label="Search games library"
+        />
+        <select id="gameSystemSelect" class="select-input" aria-label="Filter games by system">
+          <option value="">All Systems</option>
+        </select>
+        <button class="btn btn-sm btn-primary" id="btnSearchGames" type="button">Search</button>
+      </div>
+      <div class="section-subhead">Recent &amp; Library Games</div>
+      <div class="media-list" id="gamesList"></div>
+    </section>
+  </main>
+
+  <!-- Cast From Official Tablet Apps Modal -->
+  <div class="modal-backdrop" id="appsModal" hidden>
+    <section class="card modal-card" role="dialog" aria-modal="true" aria-label="Cast From Official Tablet Apps">
+      <div class="modal-head">
+        <div class="card-title">Cast From Official Tablet Apps &amp; Browser</div>
+        <button class="btn btn-sm" id="btnCloseModal" type="button">✕ Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-block">
+          <div class="modal-block-title">1. Android / Tablet Share Sheet (Netflix, YouTube, Disney+, Max, Prime)</div>
+          <p class="hint">
+            Tap your browser menu → <strong>Add to Home screen / Install app</strong>. Media Caster registers as an Android Share Target, so inside any official streaming app you can tap <strong>Share → Media Caster</strong> and it immediately casts that video/show to your selected TV.
+          </p>
+        </div>
+        <div class="modal-block">
+          <div class="modal-block-title">2. YouTube Official App Native TV Pairing</div>
+          <p class="hint">
+            Cast YouTube TV mode to a Pi, then open the official YouTube app on your tablet/phone and connect via TV Code (or Cast icon).
+          </p>
+          <button class="btn btn-sm btn-primary" id="btnModalYoutubeTv" type="button">📺 Launch YouTube TV Pairing on Selected TV</button>
+        </div>
+        <div class="modal-block">
+          <div class="modal-block-title">3. Desktop / Tablet Chrome Bookmarklet</div>
+          <p class="hint">
+            Drag or save this bookmarklet in Chrome on your tablet or laptop — click it while watching anything to throw the current URL straight onto your selected TV:
+          </p>
+          <button class="btn btn-sm" id="btnCopyBookmarklet" type="button">📋 Copy Cast Bookmarklet</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Sticky Bottom Now-Playing & Remote Bar -->
+  <footer class="bottom-remote" aria-label="Now Playing and Remote Controls">
+    <div class="bottom-remote-main">
+      <div class="np-compact">
+        <span class="service-pill" id="npBadge">IDLE</span>
+        <div class="np-text">
+          <div class="np-title" id="npTitle">Nothing casting yet</div>
+          <div class="np-sub" id="npSub">Pick a video or platform above</div>
+        </div>
+      </div>
+
+      <div class="np-controls">
+        <button class="btn btn-sm" id="btnRw10" type="button">−10s</button>
+        <button class="btn btn-sm btn-primary" id="btnPlayPause" type="button">⏯</button>
+        <button class="btn btn-sm" id="btnFf10" type="button">+10s</button>
+        <button class="btn btn-sm btn-accent" id="btnSkip" type="button">⏭ Skip</button>
+        <button class="btn btn-sm" id="btnExpandRemote" type="button" aria-expanded="false">⌃ Remote</button>
+      </div>
+    </div>
+
+    <div class="remote-drawer" id="remoteDrawer" hidden>
+      <div class="scrub-row">
+        <input
+          type="range"
+          id="seekSlider"
+          class="seek-slider"
+          min="0"
+          max="100"
+          value="0"
+          aria-label="Playback position scrubber"
+        />
+        <span class="np-time" id="npTime">0:00 / 0:00</span>
+      </div>
+      <div class="drawer-buttons">
+        <button class="btn btn-sm" id="btnRw30" type="button">−30s</button>
+        <button class="btn btn-sm" id="btnFf30" type="button">+30s</button>
+        <button class="btn btn-sm" id="btnMute" type="button">🔇 Mute</button>
+        <button class="btn btn-sm" id="btnVolDown" type="button">🔉 Vol −</button>
+        <button class="btn btn-sm" id="btnVolUp" type="button">🔊 Vol +</button>
+        <button class="btn btn-sm" id="btnFullscreen" type="button">⛶ Fullscreen</button>
+        <button class="btn btn-sm" id="btnBack" type="button">← Back</button>
+        <button class="btn btn-sm" id="btnHome" type="button">⌂ Home</button>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./shared-ui/dom.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
